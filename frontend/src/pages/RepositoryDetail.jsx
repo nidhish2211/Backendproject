@@ -9,7 +9,7 @@ import IssueTable from '../components/issues/IssueTable'
 
 export default function RepositoryDetail() {
   const { id } = useParams()
-  const { data: repo, loading, error } = useApiData(getRepository, [id], )
+  const { data: repo, loading, error } = useApiData(()=>getRepository(id), [id], )
   const { data: prs } = useApiData(() => getPullRequests(id), [id])
   const { data: repoIssues } = useApiData(() => getIssues(id), [id])
 

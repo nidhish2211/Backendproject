@@ -4,7 +4,7 @@
 // backend is ready, swap the body of each function for a fetch() call to
 // the matching REST endpoint (noted above each function) — no UI component
 // needs to change.
-
+const BASE_API_URL='http://localhost:3000/api'
 import {
   repositories,
   pullRequests,
@@ -47,14 +47,53 @@ export function getDashboard() {
 }
 
 // GET /api/repositories
-export function getRepositories() {
-  return withDelay(repositories)
+export async function getRepositories() {
+  const response =await fetch(`${BASE_API_URL}/repositories`)
+  if(!response.ok){
+    throw new Error("Failed to fetch repositories")
+  }
+  
+  const data=await response.json()
+
+  return data.repositories.map((repo)=>({
+    id:repo._id,
+    name:repo.name,
+    owner:repo.owner,
+    description:repo.description,
+    stars:repo.stars,
+    openPRs:repo.openPullRequests,
+    openIssues:repo.openIssues,
+    language:repo.language,
+    healthScore:0,
+    languageColor:'#888888',
+    lastActivity:new Date(repo.updatedAt).toLocaleDateString(),
+
+  }))
 }
 
 // GET /api/repositories/:id
-export function getRepository(id) {
-  const repo = repositories.find((r) => r.id === id)
-  return withDelay(repo ?? null)
+export async function getRepository(id) {
+  const response=await fetch(`${BASE_API_URL}/repositories/${id}`)
+  if(!response.ok){
+    throw new Error("Failed to fetch repository")
+  }
+
+  const data = await response.json()
+  const repo=data.repository;
+  return {
+    id:repo._id,
+    name:repo.name,
+    owner:repo.owner,
+    fullname:repo.fullName,
+    description:repo.description,
+    stars:repo.stars,
+    openPRs:repo.openPullRequests,
+    openIssues:repo.openIssues,
+    language:repo.language,
+    healthScore:0,
+    languageColor:'#888888',
+    lastActivity:new Date(repo.updatedAt).toLocaleDateString()
+  }
 }
 
 // GET /api/repositories/:id/pull-requests (or all, if repositoryId is undefined)

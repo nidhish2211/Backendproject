@@ -1,4 +1,37 @@
 const Repository=require("../models/Repository")
+const repositoryService=require('../services/repository.service')
+const { syncRepository } = require("../services/repository.service");
+
+const syncGitHubRepository = async (req, res) => {
+    try {
+        const { owner, repo, userId } = req.body;
+
+        if (!owner || !repo || !userId) {
+            return res.status(400).json({
+                message: "owner, repo and userId are required"
+            });
+        }
+
+        const result = await syncRepository(owner, repo, userId);
+
+        return res.status(result.created ? 201 : 200).json({
+            message: result.created
+                ? "Repository synced successfully"
+                : "Repository updated successfully",
+            repository: result.repository
+        });
+
+    } catch (error) {
+        console.error("Repository sync error:", error);
+
+        return res.status(500).json({
+            message: "Failed to sync repository",
+            error: error.message
+        });
+    }
+};
+
+
 
 const createRepository=async(req,res)=>{
     try {
@@ -15,7 +48,7 @@ const createRepository=async(req,res)=>{
           userId,
         } = req.body;
     
-        const repository = await Repository.create({
+        const repository = await repositoryService.createRepository({
           githubId,
           name,
           fullName,
@@ -42,7 +75,7 @@ const createRepository=async(req,res)=>{
 
 const getRepositories=async(req,res)=>{
     try{
-        const repositories=await Repository.find()
+        const repositories=await repositoryService.getRepositories();
         res.status(200).json({
             repositories,
         })
@@ -57,7 +90,7 @@ const getRepositories=async(req,res)=>{
 
 const getRepositoryById=async(req,res)=>{
     try{
-        const repository=await Repository.findById(req.params.id);
+        const repository=await repositoryService.getRepositoryById(req.params.id);
 
         if(!repository){
             res.status(404).json({
@@ -74,4 +107,4 @@ const getRepositoryById=async(req,res)=>{
     }
 }
 
-module.exports={createRepository,getRepositories,getRepositoryById}
+module.exports={createRepository,getRepositories,getRepositoryById,syncGitHubRepository}

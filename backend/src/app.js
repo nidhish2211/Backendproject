@@ -3,6 +3,7 @@ const cors=require('cors');
 
 const userRoutes=require("./routes/user.routes")
 const repositoryRoutes=require("./routes/repository.routes")
+const githubRoutes=require("./routes/github.routes")
 
 const app=express();
 
@@ -19,5 +20,6 @@ app.get('/api/health',(req,res)=>{
 
 app.use('/api/users',userRoutes);
 app.use('/api/repositories',repositoryRoutes)
+app.use('/api/github',githubRoutes)
 
 module.exports=app;
