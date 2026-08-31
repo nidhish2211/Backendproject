@@ -21,4 +21,8 @@ const githubRequest=async(endpoint)=>{
 const getRepositoryFromGitHub=async(owner,repo)=>{
     return githubRequest(`/repos/${owner}/${repo}`)
 }
-module.exports={getRepositoryFromGitHub}
+
+const getPullRequestsFromGitHub=async(owner,repo)=>{
+    return githubRequest(`/repos/${owner}/${repo}/pulls?state=all&per_page=100`);
+}
+module.exports={getRepositoryFromGitHub,getPullRequestsFromGitHub}
