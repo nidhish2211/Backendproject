@@ -97,11 +97,34 @@ export async function getRepository(id) {
 }
 
 // GET /api/repositories/:id/pull-requests (or all, if repositoryId is undefined)
-export function getPullRequests(repositoryId) {
-  const list = repositoryId
-    ? pullRequests.filter((pr) => pr.repositoryId === repositoryId)
-    : pullRequests
-  return withDelay(list)
+export async function getPullRequests(repositoryId) {
+  const response = await fetch(`${BASE_API_URL}/pull-requests/repository/${repositoryId }`)
+
+  if(!response.ok) {
+    throw new Error("Failed to fetch pull requests")
+  }
+
+  const data = await response.json()
+
+  return data.pullRequests.map((pr)=>({
+    id:pr._id,
+    number: pr.number,
+    title: pr.title,
+    body: pr.body,
+    state: pr.state,
+    author: pr.author.login,
+    avatarUrl: pr.author.avatarUrl,
+    repositoryId: pr.repository,
+    githubUrl: pr.githubUrl,
+    createdAt: pr.createdAtGitHub,
+    updatedAt: pr.updatedAtGitHub,
+    mergedAt: pr.mergedAt,
+    additions: pr.additions,
+    deletions: pr.deletions,
+    changedFiles: pr.changedFiles,
+    draft: pr.draft, 
+  }))
+
 }
 
 // GET /api/pull-requests/:id

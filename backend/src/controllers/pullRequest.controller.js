@@ -3,7 +3,7 @@ const {
 } = require("../services/github.service");
 
 const {
-    syncPullRequests,
+    syncPullRequests,getPullRequestsByRepository
 } = require("../services/pullRequest.service");
 
 const Repository = require("../models/Repository");
@@ -51,7 +51,26 @@ const syncGitHubPullRequests = async (req, res) => {
     }
 };
 
+const getRepositoryPullRequests= async(req,res)=>{
+    try{
+        const { repositoryId} = req.params;
+        const pullRequests= await getPullRequestsByRepository(repositoryId);
+
+        return res.status(200).json({
+            pullRequests,
+        })
+    }catch(error){
+        console.error("Get pull Request Error: ",error);
+
+        return res.status(500).json({
+            message:"Failed to get pull requests",
+            error:error.message,
+        })
+    }
+}
+
 
 module.exports = {
     syncGitHubPullRequests,
+    getRepositoryPullRequests
 };

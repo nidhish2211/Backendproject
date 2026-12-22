@@ -25,4 +25,16 @@ const getRepositoryFromGitHub=async(owner,repo)=>{
 const getPullRequestsFromGitHub=async(owner,repo)=>{
     return githubRequest(`/repos/${owner}/${repo}/pulls?state=all&per_page=100`);
 }
-module.exports={getRepositoryFromGitHub,getPullRequestsFromGitHub}
+
+const getIssuesFromGitHub=async(owner,repo)=>{
+    const issues = await githubRequest(`/repos/${owner}/${repo}/issues?state=all&per_page=100`);
+
+    return issues.filter(issue => !issue.pull_request);
+}
+
+const getCommitsFromGitHub = async(owner,repo)=>{
+    return githubRequest(`/repos/${owner}/${repo}/commits?per_page=100`);
+}
+
+
+module.exports={getRepositoryFromGitHub,getPullRequestsFromGitHub,getIssuesFromGitHub,getCommitsFromGitHub}
