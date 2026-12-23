@@ -1,5 +1,5 @@
 const {getIssuesFromGitHub} = require("../services/github.service");
-const {syncIssues,getIssuesByRepository} = require("../services/issue.service");
+const {syncIssues,getIssuesByRepository,getAllIssues} = require("../services/issue.service");
 
 const syncGitHubIssues = async(req,res)=>{
     try{
@@ -36,4 +36,17 @@ const getRepositoryIssues = async(req,res)=>{
     }
 };
 
-module.exports={syncGitHubIssues,getRepositoryIssues}
+const getAllIssuesController = async(req,res)=>{
+    try{
+        const issues = await getAllIssues();
+        res.status(200).json({issues});
+    }catch(error){
+        res.status(500).json({message:error.message});
+    }
+};
+
+module.exports={
+    syncGitHubIssues,
+    getRepositoryIssues,
+    getAllIssuesController
+};

@@ -32,10 +32,10 @@ const syncIssues = async(issues,repositoryId)=>{
             updatedAtGitHub:issue.updated_at,
             closedAt:issue.closed_at,
         }
-        
+
         const savedIssue= await Issue.findOneAndUpdate(
             {githubId:String(issue.id)},
-            issueData,
+            IssueData,
             {
                 new:true,
                 upsert:true,
@@ -45,11 +45,23 @@ const syncIssues = async(issues,repositoryId)=>{
 
         syncedIssues.push(savedIssue);
     }
+
     return syncedIssues;
 };
 
 const getIssuesByRepository = async(repositoryId)=>{
-    return Issue.find({repository:repositoryId}).sort({createdAtGitHub:-1});
+    return Issue.find({repository:repositoryId})
+        .sort({createdAtGitHub:-1});
 };
 
-module.exports={syncIssues,getIssuesByRepository}
+// NEW: Fetch issues across all repositories
+const getAllIssues = async()=>{
+    return Issue.find()
+        .sort({createdAtGitHub:-1});
+};
+
+module.exports={
+    syncIssues,
+    getIssuesByRepository,
+    getAllIssues
+};

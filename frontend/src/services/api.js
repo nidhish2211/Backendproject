@@ -98,22 +98,34 @@ export async function getRepository(id) {
 
 // GET /api/repositories/:id/pull-requests (or all, if repositoryId is undefined)
 export async function getPullRequests(repositoryId) {
-  const response = await fetch(`${BASE_API_URL}/pull-requests/repository/${repositoryId }`)
+  console.log("ID received by getPullRequests:", repositoryId);
 
-  if(!response.ok) {
-    throw new Error("Failed to fetch pull requests")
+  if (!repositoryId) {
+    throw new Error("Repository ID is required");
   }
 
-  const data = await response.json()
+  const response = await fetch(
+    `${BASE_API_URL}/pull-requests/repository/${repositoryId}`
+  );
 
-  return data.pullRequests.map((pr)=>({
-    id:pr._id,
+  console.log("Pull Requests API status:", response.status);
+
+  if (!response.ok) {
+    const error = await response.text();
+    throw new Error(error);
+  }
+
+  const data = await response.json();
+  console.log("Pull Requests API response:", data);
+
+  return data.pullRequests.map((pr) => ({
+    id: pr._id,
     number: pr.number,
     title: pr.title,
     body: pr.body,
     state: pr.state,
-    author: pr.author.login,
-    avatarUrl: pr.author.avatarUrl,
+    author: pr.author?.login,
+    avatarUrl: pr.author?.avatarUrl,
     repositoryId: pr.repository,
     githubUrl: pr.githubUrl,
     createdAt: pr.createdAtGitHub,
@@ -122,10 +134,10 @@ export async function getPullRequests(repositoryId) {
     additions: pr.additions,
     deletions: pr.deletions,
     changedFiles: pr.changedFiles,
-    draft: pr.draft, 
-  }))
-
+    draft: pr.draft,
+  }));
 }
+
 
 // GET /api/pull-requests/:id
 export function getPullRequest(id) {
@@ -134,9 +146,40 @@ export function getPullRequest(id) {
 }
 
 // GET /api/repositories/:id/issues (or all, if repositoryId is undefined)
-export function getIssues(repositoryId) {
-  const list = repositoryId ? issues.filter((i) => i.repositoryId === repositoryId) : issues
-  return withDelay(list)
+export async function getIssues(repositoryId) {
+  const endpoint = repositoryId
+    ? `${BASE_API_URL}/issues/repository/${repositoryId}`
+    : `${BASE_API_URL}/issues`;
+
+  const response = await fetch(endpoint);
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch issues");
+  }
+
+  const data = await response.json();
+
+  return data.issues.map((issue) => ({
+    id: issue._id,
+    number: issue.number,
+    title: issue.title,
+    repositoryId: issue.repository,
+    status: issue.state,
+    priority: "medium",
+
+    assignee: issue.assignees?.length
+      ? {
+          name: issue.assignees[0].login,
+          initials: issue.assignees[0].login
+            .slice(0, 2)
+            .toUpperCase(),
+        }
+      : null,
+
+    labels: issue.labels.map((label) => label.name),
+    age: new Date(issue.createdAtGitHub).toLocaleDateString(),
+    aiRisk: "unknown",
+  }));
 }
 
 // GET /api/issues/:id
