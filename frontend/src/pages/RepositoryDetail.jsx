@@ -6,6 +6,8 @@ import PageHeader from '../components/layout/PageHeader'
 import Icon from '../components/common/Icon'
 import PRTable from '../components/pullRequests/PRTable'
 import IssueTable from '../components/issues/IssueTable'
+import { getCommits } from '../services/api'
+import CommitList from '../components/commits/CommitList'
 
 export default function RepositoryDetail() {
   const { id } = useParams()
@@ -13,6 +15,10 @@ export default function RepositoryDetail() {
   const { data: repo, loading, error } = useApiData(()=>getRepository(id), [id], )
   const { data: prs } = useApiData(() => getPullRequests(id), [id])
   const { data: repoIssues } = useApiData(() => getIssues(id), [id])
+  const { data: commits } = useApiData(
+  () => getCommits(id),
+  [id]
+)
 
   if (loading) return <LoadingState label="Loading repository..." />
   if (error || !repo) return <ErrorState description="Couldn't find that repository." />
@@ -58,6 +64,13 @@ export default function RepositoryDetail() {
         <h3 className="font-headline-sm text-headline-sm text-on-surface mb-stack-sm">Issues</h3>
         <IssueTable issues={repoIssues ?? []} showRepo={false} />
       </div>
+      <div className="mt-stack-lg">
+  <h3 className="font-headline-sm text-headline-sm text-on-surface mb-stack-sm">
+    Recent Commits
+  </h3>
+
+  <CommitList commits={commits ?? []} />
+</div>
     </div>
   )
 }

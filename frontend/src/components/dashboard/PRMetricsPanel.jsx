@@ -30,7 +30,9 @@ export default function PRMetricsPanel({ metrics }) {
         <div className="bg-surface-container rounded p-3 border border-outline-variant">
           <span className="font-body-sm text-body-sm text-on-surface-variant block mb-1">Avg Review</span>
           <div className="flex items-baseline gap-1">
-            <span className="font-headline-md text-headline-md text-error">{metrics.avgReviewDays}</span>
+            <span className="font-headline-md text-headline-md text-error">
+  {metrics.avgReviewDays ?? '—'}
+</span>
             <span className="font-code-sm text-code-sm text-on-surface-variant">d</span>
           </div>
         </div>
