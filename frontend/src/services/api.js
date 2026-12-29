@@ -25,9 +25,29 @@ import {
   currentUser,
 } from '../data/mockData'
 
+
 // Simulates network latency so loading states are exercised in the UI.
 const withDelay = (data, ms = 300) =>
   new Promise((resolve) => setTimeout(() => resolve(structuredClone(data)), ms))
+
+
+export async function syncGitHubData() {
+  const response = await fetch(`${BASE_API_URL}/github/sync`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+  })
+
+  const data = await response.json()
+
+  if (!response.ok) {
+    throw new Error(data.message || 'Failed to synchronize GitHub data')
+  }
+
+  return data
+}
+
 
 // GET /api/user/me
 export function getCurrentUser() {
@@ -634,4 +654,16 @@ export function getSettings() {
 // PATCH /api/settings
 export function updateSettings(partial) {
   return withDelay({ ...settings, ...partial }, 150)
+}
+
+export async function getEngineeringInsights() {
+  const response = await fetch(`${BASE_API_URL}/ai/insights`)
+
+  const data = await response.json()
+
+  if (!response.ok) {
+    throw new Error(data.message || 'Failed to generate engineering insights')
+  }
+
+  return data.data
 }
